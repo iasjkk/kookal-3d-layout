@@ -13,15 +13,33 @@
   #app{position:fixed;inset:0}
   .panel{position:fixed;background:rgba(244,237,223,.94);border:1px solid #d9c7a6;border-radius:14px;
 	box-shadow:0 6px 24px rgba(90,46,24,.18);padding:14px 16px;backdrop-filter:blur(4px)}
+  #brand{top:14px;left:14px;display:flex;gap:12px;align-items:center;max-width:360px}
+  #brand img{width:92px;border-radius:8px}
+  #brand h1{margin:0;font-size:20px;letter-spacing:3px;color:var(--terracotta)}
+  #brand p{margin:2px 0 0;font-size:12px;letter-spacing:1.5px;font-family:Helvetica,Arial,sans-serif}
   #views{top:14px;right:14px;display:flex;flex-direction:column;gap:6px;font-family:Helvetica,Arial,sans-serif}
   #views b{font-size:12px;letter-spacing:1px}
   button{font:inherit;font-size:12px;border:1px solid var(--terracotta);background:#fff8ee;color:var(--rust);
 	padding:6px 10px;border-radius:8px;cursor:pointer;text-align:left}
   button:hover,button.on{background:var(--terracotta);color:#fff}
+  #legend{bottom:14px;left:14px;font-family:Helvetica,Arial,sans-serif;font-size:12px;max-width:330px}
+  #legend table{border-collapse:collapse}
+  #legend td{padding:2px 6px}
+  .sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.2);vertical-align:middle}
+  #help{bottom:14px;right:14px;font-family:Helvetica,Arial,sans-serif;font-size:11px;max-width:260px;line-height:1.5}
 </style>
 </head>
 <body>
 <div id="app"></div>
+
+<div id="brand" class="panel">
+  <img id="logoImg" alt="KOOKAL logo" />
+  <div>
+	<h1>KOOKAL</h1>
+	<p>FARM &amp; KITCHEN — 3D SITE LAYOUT</p>
+	<p style="margin-top:6px;font-size:11px;letter-spacing:0">Plot 111'9" × 139' × 117'6" × 104' &nbsp;|&nbsp; Ref. ±0 = Main Gate base</p>
+  </div>
+</div>
 
 <div id="views" class="panel">
   <b>CAMERA</b>
@@ -219,7 +237,6 @@ function prism(pts, yb, topMat, sideMat=M.retain, tile=8){
 }
 const roofs = [];
 const flat = (xz, y) => xz.map(([x,z]) => [x,y,z]);
-function label(text, sub, x,y,z){ return null; } // All scene labels and dimension tags disabled.
 
 /* ===================== SITE GEOMETRY (from drawing) =====================
    x: west→east, z: north(highway)→south. Plot corners:
@@ -252,7 +269,6 @@ const off = (p, d, s=0) => [p[0]+EDGE.nx*d+EDGE.ex*s, p[1]+EDGE.nz*d+EDGE.ez*s];
 	const ln=(p,q,ya,yb)=>{ const m=wall(p,q,(ya+yb)/2+0.02,0.04,0.35,M.white); m.rotation.z=0; m.rotateOnAxis(new THREE.Vector3(0,0,1), Math.atan2(yb-ya, Math.hypot(q[0]-p[0],q[1]-p[1]))); };
 	ln(p0,p1,y0,y1); ln(p2,p3,y2,y3);
   }
-  const m=off(TL,30,55); label('CAR PARKING','60\' deep · slopes +3\'6" → ±0', m[0],4,m[1]);
 }
 // Highway (+3'6")
 { const a=off(TL,60,-140), b=off(TR,60,140), c=off(TR,100,140), d=off(TL,100,-140);
@@ -260,7 +276,6 @@ const off = (p, d, s=0) => [p[0]+EDGE.nx*d+EDGE.ex*s, p[1]+EDGE.nz*d+EDGE.ez*s];
   for(let s=-135;s<250;s+=14) wall(off(TL,80,s), off(TL,80,s+7), L.HWY, 0.05, 0.5, M.white);
   wall(off(TL,61.5,-140), off(TL,61.5,250), L.HWY, 0.05, 0.4, M.white);
   wall(off(TL,98.5,-140), off(TL,98.5,250), L.HWY, 0.05, 0.4, M.white);
-  const m=off(TL,80,40); label('HIGHWAY','+3\'6" above gate base', m[0],6,m[1]);
 }
 
 // Plot base at farm level (farm roads / staff paths = compacted earth)
@@ -283,7 +298,6 @@ farms.forEach((f,i)=>{
   for(let x=Math.min(...xs)+1; x<Math.max(...xs)-0.5; x+=1.6)
 	for(let z=Math.min(...zs)+1; z<Math.max(...zs)-0.5; z+=1.4) if(inside(x,z)&&inside(x-0.8,z-0.8)&&inside(x+0.8,z+0.8)) cropPts.push([x,z,i]);
   const cx=xs.reduce((a,b)=>a+b)/4, cz=zs.reduce((a,b)=>a+b)/4;
-  label(`FARM ${i+1}`, '−4\'6"', cx, L.FARM+3, cz);
 });
 { const g=new THREE.ConeGeometry(0.55,1.6,5); g.translate(0,0.8,0);
   const im=new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true}), cropPts.length);
@@ -293,9 +307,6 @@ farms.forEach((f,i)=>{
 	im.setMatrixAt(k,mt); im.setColorAt(k, col.setHex(tones[(i+k)%4])); });
   im.castShadow=true; im.receiveShadow=true; scene.add(im);
 }
-label('FARMING LAND','cross paths & 4\' staff path', 40.5, L.FARM+2, 57.5);
-
-// Storage unit & wash area (farm level)
 { const a=P(13), b=P(34); const d=10.5;
   const a2=[a[0],a[1]+0.8], b2=[b[0],b[1]+0.8], c2=[b[0],b[1]+0.8+d], e2=[a[0],a[1]+0.8+d];
   const y=L.FARM, h=9;
@@ -304,20 +315,15 @@ label('FARMING LAND','cross paths & 4\' staff path', 40.5, L.FARM+2, 57.5);
   box(e2[0]+12,y,c2[1]-0.15,e2[0]+16,y+7,c2[1]+0.15,M.wood);
   const roof=prism(flat([[a2[0]-1,a2[1]-1],[b2[0]+1,b2[1]-1],[c2[0]+1,c2[1]+1],[e2[0]-1,e2[1]+1]], y+h+0.5), y+h, M.concrete, M.concrete);
   roof.userData.roof=true; roofs.push(roof);
-  label('STORAGE UNIT','−4\'6"', (a[0]+b[0])/2, y+h+2, (a[1]+c2[1])/2);
-  // wash area
   const w0=[xLeft(TL[1]+2)+0.6, TL[1]+1], w1=[12.2, zTop(12.2)+1], w2=[12.2, TL[1]+10], w3=[xLeft(TL[1]+10)+0.6, TL[1]+10];
   prism(flat([w0,w1,w2,w3], L.FARM+0.3), L.FARM, M.concrete, M.stone);
   box(5,L.FARM+0.3,TL[1]+4,8,L.FARM+3,TL[1]+5.5,M.stone);
   box(6.2,L.FARM+3,TL[1]+4.3,6.6,L.FARM+4.2,TL[1]+5.1,new THREE.MeshStandardMaterial({color:0x2a5fd0}));
-  label('WASH AREA','', 7, L.FARM+5, TL[1]+6);
 }
 
 // Garden (same level as farms)
 const garden=[[xLeft(Z.garden)+0.8,Z.garden],[X.gap+0.5,Z.garden],[X.gap+0.5,138.4],[0.8,138.4]];
 prism(flat(garden, L.FARM+0.08), L.FARM-0.1, M.lawn, M.lawn, 6);
-label('GARDEN AREA','−4\'6" (same as farms)', 45, L.FARM+3, 124);
-
 /* ----- Driveway: ±0 at gate, slope 1'6" down, flat after mid-kitchen ----- */
 
 /* ----- Driveway: ±0 at gate → −1'6" at half of kitchen, then flat ----- */
@@ -334,9 +340,6 @@ for(let z=14; z<Z.hut-4; z+=7.5){
   box(X.gap+0.4, L.DRIVE, z, X.bW-0.4, L.DRIVE+1.2, z+3, M.brick);
   const s=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3,0), M.leaf); s.position.set(101,L.DRIVE+2,z+1.5); s.castShadow=true; scene.add(s);
 }
-label('DRIVEWAY / PATHWAY','15\' wide · ±0 → −1\'6" slope, then flat', 92, 3, 26);
-label('FLAT DRIVEWAY','−1\'6"', 92, 2, 80);
-
 /* ----- Staircases: 3'0" (6 risers × 6") driveway → farm road / garden ----- */
 function stairsW(zc, w){ // going west from driveway edge
   for(let i=0;i<5;i++) box(X.drvW-(i+1)*1.1, L.FARM, zc-w/2, X.drvW-i*1.1, L.DRIVE-0.5*(i+1), zc+w/2, M.concrete);
@@ -346,10 +349,6 @@ function stairsS(xc, w){ // going south from driveway end into garden
   for(let i=0;i<5;i++) box(xc-w/2, L.FARM, Z.garden+i*1.1, xc+w/2, L.DRIVE-0.5*(i+1), Z.garden+(i+1)*1.1, M.concrete);
 }
 stairsW(57.5, 5); stairsW(20, 4); stairsS(92, 8);
-label('STAIRCASE','3\'0" down to farm road', X.drvW-3, 0.5, 57.5);
-label('STEPS TO GARDEN','3\'0"', 92, 0, Z.garden+3);
-
-// Low brick parapet along driveway's west edge (open at stairs)
 { const segs=[[zTop(X.drvW)+0.5,17.5],[22.5,54.5],[60.5,Z.garden]];
   for(const [a,b] of segs){ const n=Math.ceil((b-a)/3);
 	for(let i=0;i<n;i++){ const z0=a+(b-a)*i/n, z1=a+(b-a)*(i+1)/n; wall([X.drvW+0.4,z0],[X.drvW+0.4,z1], yDrive((z0+z1)/2), 2.2, 0.6, M.brick); } }
@@ -413,7 +412,6 @@ cwall([X.bE,Z.hut], BR, L.FARM, 3);
   signBack.rotation.y = Math.PI;
   signBack.renderOrder = 10;
   grp.add(signBoard,signFront,signBack); scene.add(grp);
-  label('MAIN GATE (15\')','REFERENCE ±0', mid[0], 19.5, mid[1]);
 }
 
 /* ===================== BUILDINGS (floor −1'6", exposed brick, concrete roof) ===================== */
@@ -465,10 +463,6 @@ for(const x of [105,113]){ box(x-1,FL,Z.sheHe-2.8,x+1,FL+1.4,Z.sheHe-0.8,M.white
   box(109.7,FL+3,9.3,110.1,FL+3.25,10,M.rust);
   for(let i=0;i<3;i++) box(103.6+i*1.6,FL,ZP-1.2,104.9+i*1.6,FL+2.8,ZP-0.4,M.white); // wash basins
 }
-label('TOILETS','−1\'6"', xm, RT+2.5, 4);
-label('HANDPUMP','open to sky', xm, FL+6, 10.2);
-label('SHE | HE','−1\'6"', xm, RT+2.5, 17.5);
-
 /* --- KITCHEN (open, glass-enclosed) --- */
 bw([X.bE,Z.sheHe],[X.bE,Z.kitchen]);
 glassFacade([X.bW,Z.sheHe+0.4],[X.bW,Z.kitchen-0.4]);
@@ -481,8 +475,6 @@ roofSlab([[X.bW-1.6,Z.sheHe],[X.bE,Z.sheHe],[X.bE,Z.kitchen],[X.bW-1.6,Z.kitchen
   box(114.6,FL+7,25,X.bE-0.4,FL+8.3,36,M.rust);                                       	// hood
   for(let z=24.5; z<50; z+=4) box(115,FL+5.6,z,X.bE-0.5,FL+6.3,z+3,M.wood);           	// shelves
 }
-label('KITCHEN','open · glass + exposed brick · −1\'6"', xm, RT+2.5, 37);
-
 /* --- INDOOR SITTING AREA (glass, exposed brick, concrete roof) --- */
 glassFacade([X.bW,Z.kitchen+0.4],[X.bW,Z.indoor-0.2]);
 glassFacade([X.bE,Z.kitchen+0.4],[X.bE,Z.indoor-0.2],{sill:3});
@@ -498,8 +490,6 @@ function tableSet(x,z,rot=0,n=4,mat=M.orange){
 }
 tableSet(106,58); tableSet(114,58); tableSet(106,66); tableSet(114,66);
 { const g=tableSet(110,75,Math.PI/2,6,M.cream); g.scale.set(1,1,1.3); }
-label('INDOOR SITTING AREA','glass · −1\'6"', xm, RT+2.5, 67);
-
 /* ===================== OUTDOOR SITTING – open hut of thick dry grass ===================== */
 { const x0=X.bW-1.5, x1=X.bE+0.3, z0=Z.indoor+1, z1=Z.hut+1.5, e=FL+8, r=FL+17, w=x1-x0, xc=(x0+x1)/2;
   // timber posts
@@ -530,7 +520,6 @@ label('INDOOR SITTING AREA','glass · −1\'6"', xm, RT+2.5, 67);
   for(const [x,z] of [[116,92.5],[116,106]]){ box(x-0.25,FL,z-0.25,x+0.25,FL+6,z+0.25,M.trunk);
 	for(let i=0;i<7;i++){ const f=new THREE.Mesh(new THREE.ConeGeometry(0.5,4,4),M.leaf); f.position.set(x,FL+6,z);
   	f.rotation.set(Math.PI/2.4,i*0.9,0); f.translateY(2); scene.add(f);} }
-  label('OUTDOOR SITTING – OPEN HUT','thatched dry-grass roof · −1\'6"', xc, r+2.5, (z0+z1)/2);
 }
 
 /* ===================== NEEM TREE & CIRCULAR SITTING PLATFORM ===================== */
@@ -554,7 +543,6 @@ const NEEM=[110.2,127.6];
   // small snack tables (stools) on platform
   for(let i=0;i<4;i++){ const a=i*Math.PI/2+0.6, x=cx+Math.cos(a)*4.3, z=cz+Math.sin(a)*4.3;
 	const t=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.6,1.8,16),M.wood); t.position.set(x,FL+1.5,z); t.castShadow=true; scene.add(t); }
-  label('NEEM TREE PLATFORM','circular seating for snacks · −1\'6"', cx, FL+27, cz);
 }
 
 /* ===================== BIG WATERFALL (between Neem platform & Garden) ===================== */
@@ -585,7 +573,6 @@ const waterAnim=[];
   const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(sp,3));
   const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffffff,size:0.35,transparent:true,opacity:.7,depthWrite:false})); scene.add(pts);
   waterAnim.spray=pg;
-  label('WATERFALL','cascades driveway level → garden pool', xw-4, L.DRIVE+10, 128);
 }
 
 /* ===================== GARDEN PLANTING ===================== */
