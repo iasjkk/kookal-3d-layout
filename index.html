@@ -796,9 +796,33 @@ function tableSet(x,z,rot=0,n=4,mat=M.orange){
   for(const sx of [-1.9,1.9]){ const b=new THREE.Mesh(new THREE.BoxGeometry(1,1.6,4.2),mat); b.position.set(sx,0.8,0); g.add(b); }
   g.traverse(o=>{o.castShadow=o.receiveShadow=true}); scene.add(g); return g;
 }
-tableSet(106,58); tableSet(114,58); tableSet(106,66); tableSet(114,66);
-{ const g=tableSet(110,75,Math.PI/2,6,M.cream); g.scale.set(1,1,1.3); }
-label('INDOOR SITTING AREA','glass · −1\'6"', xm, RT+2.5, 67);
+/* ----- DINE-IN layout (standard spacing): 7 × four-seat tables = 28 covers -----
+   Clear room 14'3" × 28'10". Table 2'6" × 4' (30" high), 4 chairs; column = chair 1'6" + table 2'6" + chair 1'6" = 5'6";
+   two columns leave a 3'3" central aisle. Rows: 4' table + 1'6" between rows. 4'6" service zone at the kitchen wall,
+   entry kept clear in front of the arched door (Row 2 east), 3'10" clear at the glass doors to the hut. */
+function dineTable(x,z,rot=0,n=4,y=FL){                          	// n = 4 (2'6"×4' table) or 2 (2'6"×2'6")
+  const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=rot; const TL2=n===4?4:2.5, lz0=TL2/2-0.2;
+  const top=new THREE.Mesh(new THREE.BoxGeometry(2.5,0.15,TL2),M.wood); top.position.y=2.42; g.add(top);
+  const leg=new THREE.BoxGeometry(0.18,2.35,0.18);
+  for(const [lx,lz] of [[-1.05,-lz0],[1.05,-lz0],[-1.05,lz0],[1.05,lz0]]){ const l=new THREE.Mesh(leg,M.wood); l.position.set(lx,1.17,lz); g.add(l); }
+  const seat=new THREE.BoxGeometry(1.4,0.15,1.4), back=new THREE.BoxGeometry(0.12,1.4,1.3), cleg=new THREE.BoxGeometry(0.1,1.5,0.1);
+  for(const sx of [-1,1]) for(const sz of (n===4?[-1,1]:[0])){ const c=new THREE.Group(); c.position.set(sx*2.0,0,sz*1.0);
+const st=new THREE.Mesh(seat,M.orange); st.position.y=1.5; c.add(st);
+const bk=new THREE.Mesh(back,M.orange); bk.position.set(sx*0.64,2.25,0); c.add(bk);
+for(const [a,b] of [[-0.6,-0.6],[0.6,-0.6],[-0.6,0.6],[0.6,0.6]]){ const l=new THREE.Mesh(cleg,M.wood); l.position.set(a,0.75,b); c.add(l); }
+g.add(c); }
+  g.traverse(o=>{o.castShadow=o.receiveShadow=true}); scene.add(g); return g;
+}
+{ const xIn0=X.bW+0.375, xIn1=X.bE-0.375, zIn0=Z.kitchen+0.375; 	// clear inner faces
+  const xE=xIn0+2.75, xW=xIn1-2.75, row=i=>zIn0+4.5+2+i*5.5;      	// column centres; row centres (table 4' + 1'6")
+  dineTable(xE,row(0)); dineTable(xW,row(0));                     	// Row 1
+                    	dineTable(xW,row(1));                     	// Row 2 (east side = entry space)
+  dineTable(xE,row(2)); dineTable(xW,row(2));                     	// Row 3
+  dineTable(xE,row(3)); dineTable(xW,row(3));                     	// Row 4
+  // water / service station on the west wall, in the service zone
+  box(xIn1-1.6,FL,zIn0+0.4,xIn1,FL+3,zIn0+4.2,M.terracotta); box(xIn1-1.7,FL+3,zIn0+0.3,xIn1,FL+3.2,zIn0+4.3,M.cream);
+}
+label('INDOOR SITTING AREA','dine-in · 7 tables · 28 seats · −1\'6"', xm, RT+2.5, 67);
 /* ===================== NAME PLATES on the driveway-side façade (terracotta board, cream serif lettering; back-lit at night) ===================== */
 function namePlate(text, sub, zc, w, yc, h=1.15){
   const c=document.createElement('canvas'); c.width=1024; c.height=Math.round(1024*h/w);
@@ -994,7 +1018,7 @@ m.castShadow=m.receiveShadow=true; scene.add(m); roofs.push(m); };
   slab(0,0,TH); slab(TH-0.1,0.5,0.6);
   { const f=box(x0-0.5,yL-0.35,zL+0.1,x1+0.5,yL+0.6,zL+0.9,M.thatch); roofs.push(f);
 const fh=box(x0-0.5,yH-0.2,zH-0.9,x1+0.5,yH+TH+0.6,zH-0.1,M.thatch); roofs.push(fh); }
-  label('OUTDOOR SITTING – OPEN HUT','single-slope thatch · low edge at roof level · −1\'6"', xc, yH+4, (zH+zL)/2);
+  label('OUTDOOR SITTING – OPEN HUT','charpais + chowkis · 4- & 2-seat tables · single-slope thatch · −1\'6"', xc, yH+4, (zH+zL)/2);
 }
 
 /* ===================== STAIRCASE to the roof terrace — two flights (dog-leg) inside the hut, covered by the thatch =====================
@@ -1029,18 +1053,38 @@ if(j%2===0) post(xs+t/2,yt,zL-0.1); }
 { const x0=X.bW-1.5, x1=X.bE+0.3, z0=Z.indoor+1, z1=Z.hut+1.5, xc=(x0+x1)/2;
   // floor: terracotta tiles
   prism(flat([[X.bW,Z.indoor],[X.bE,Z.indoor],[X.bE,Z.hut],[X.bW,Z.hut]],FL+0.15),FL,new THREE.MeshStandardMaterial({map:paverTex,color:0xe7a07a,roughness:.8}),M.terracotta,5);
-  // lounge sofas (L-shape, terracotta) + table
-  const sofa=(x,z,len,rot)=>{ const g=new THREE.Group(); g.position.set(x,FL+0.15,z); g.rotation.y=rot;
-const s=new THREE.Mesh(new THREE.BoxGeometry(len,1.5,2.6),M.terracotta); s.position.y=0.75; g.add(s);
-const bk=new THREE.Mesh(new THREE.BoxGeometry(len,1.6,0.7),M.terracotta); bk.position.set(0,2.2,-1); g.add(bk);
-for(let i=0;i<Math.floor(len/2.4);i++){ const c=new THREE.Mesh(new THREE.BoxGeometry(2,0.5,2),M.cream); c.position.set(-len/2+1.3+i*2.4,1.7,0.1); g.add(c);}
+  // OUTDOOR SEATING MIX (dhaba style): charpais (woven cots) with low chowki tables + 4- and 2-seat chair tables
+  const yF=FL+0.15;
+  const weave=canvasTex(128,128,(g,w,h)=>{ g.fillStyle='#d9bf8a'; g.fillRect(0,0,w,h);
+for(let i=-w;i<w*2;i+=8){ g.strokeStyle=i%16?'#b8955a':'#e8d3a4'; g.lineWidth=3; g.beginPath(); g.moveTo(i,0); g.lineTo(i+h,h); g.stroke();
+  g.strokeStyle=i%16?'#a7834a':'#ecdcb2'; g.beginPath(); g.moveTo(i+h,0); g.lineTo(i,h); g.stroke(); } },2,4);
+  const weaveM=new THREE.MeshStandardMaterial({map:weave,roughness:1});
+  const durrie=[0xb5302a,0x2f6f73,0xd08a1e].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.95}));
+  const charpai=(x,z,rot=0,k=0)=>{ const g=new THREE.Group(); g.position.set(x,yF,z); g.rotation.y=rot;   // 3' × 6', seat 1'6"
+for(const [lx,lz] of [[-1.35,-2.85],[1.35,-2.85],[-1.35,2.85],[1.35,2.85]]){ const l=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.1,1.5,8),M.wood); l.position.set(lx,0.75,lz); g.add(l); }
+for(const sx of [-1.4,1.4]){ const r=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.22,6),M.wood); r.position.set(sx,1.4,0); g.add(r); }
+for(const sz of [-2.9,2.9]){ const r=new THREE.Mesh(new THREE.BoxGeometry(3,0.22,0.2),M.wood); r.position.set(0,1.4,sz); g.add(r); }
+const top=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.06,5.6),weaveM); top.position.y=1.42; g.add(top);
+const rug=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.04,2.4),durrie[k%3]); rug.position.set(0,1.47,-1.2); g.add(rug);   // folded durrie
+const bol=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,2.2,12),durrie[(k+1)%3]); bol.rotation.z=Math.PI/2; bol.position.set(0,1.78,-2.5); g.add(bol);   // masnad bolster
 g.traverse(o=>{o.castShadow=o.receiveShadow=true}); scene.add(g); };
-  sofa(107.4,88.4,6.5,0); sofa(112.1,91,5,-Math.PI/2); box(105.2,FL+0.15,90.6,109.6,FL+1.6,92.4,M.wood);
-  sofa(110,Z.hut-2,12,Math.PI); sofa(104,Z.hut-6.5,7,Math.PI/2); sofa(116,Z.hut-6.5,7,-Math.PI/2);
-  box(107,FL+0.15,Z.hut-9,113,FL+1.8,Z.hut-5,M.wood);
-  tableSet(105.5,95,0,4,M.orange); tableSet(108,102,0,4,M.orange); tableSet(114.5,102,0,4,M.orange);
+  const chowki=(x,z,rot=0)=>{ const g=new THREE.Group(); g.position.set(x,yF,z); g.rotation.y=rot;        	// low table 2' × 3', 1'9" high
+const t=new THREE.Mesh(new THREE.BoxGeometry(2,0.15,3),M.wood); t.position.y=1.68; g.add(t);
+for(const [lx,lz] of [[-0.85,-1.35],[0.85,-1.35],[-0.85,1.35],[0.85,1.35]]){ const l=new THREE.Mesh(new THREE.BoxGeometry(0.2,1.6,0.2),M.wood); l.position.set(lx,0.8,lz); g.add(l); }
+const th=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.4,0.12,16),new THREE.MeshStandardMaterial({color:0xb8b8b8,metalness:.8,roughness:.3})); th.position.y=1.82; g.add(th);   // steel thali
+g.traverse(o=>{o.castShadow=o.receiveShadow=true}); scene.add(g); };
+  // west of the stair's first flight: a 4-seater + a 2-seater
+  dineTable(106.5,90,Math.PI/2,4,yF); dineTable(111.2,90,Math.PI/2,2,yF);
+  // cot baithak 1: two charpais facing across a chowki
+  charpai(114.9,97.5,0,0); chowki(111.8,97.5); charpai(108.7,97.5,Math.PI,1);
+  dineTable(104.8,96.6,Math.PI/2,2,yF);                          // 2-seater by the driveway posts (kept inside the hut floor)
+  // middle: two 4-seaters
+  dineTable(106,105,0,4,yF); dineTable(113.6,104.6,0,4,yF);
+  // cot baithak 2 towards the Neem (under the low end of the thatch)
+  charpai(107,111.6,Math.PI/2,2); chowki(107,114.6,Math.PI/2); charpai(107,117.6,-Math.PI/2,0);
+  dineTable(114,112.4,0,4,yF);
   // palms (* in drawing)
-  for(const [x,z] of [[116,106]]){ box(x-0.25,FL,z-0.25,x+0.25,FL+6,z+0.25,M.trunk);
+  for(const [x,z] of [[116.3,118.6]]){ box(x-0.25,FL,z-0.25,x+0.25,FL+6,z+0.25,M.trunk);
 for(let i=0;i<7;i++){ const f=new THREE.Mesh(new THREE.ConeGeometry(0.5,4,4),M.leaf); f.position.set(x,FL+6,z);
   f.rotation.set(Math.PI/2.4,i*0.9,0); f.translateY(2); scene.add(f);} }
 }
